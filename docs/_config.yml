@@ -1,0 +1,11 @@
+title: Control inteligente del QUBE-Servo 3
+description: Informe experimental del Equipo 4, Universidad Iberoamericana
+remote_theme: just-the-docs/just-the-docs@v0.10.1
+plugins:
+  - jekyll-remote-theme
+search_enabled: true
+color_scheme: light
+exclude: [LEEME.txt, vista-local.html, IEEEtran.cls, informe.tex]
+
+url: "https://rc-bartolo.github.io"
+baseurl: "/qube-servo-3"

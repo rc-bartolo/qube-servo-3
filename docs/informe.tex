@@ -1,0 +1,186 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{fontspec,graphicx,booktabs,hyperref,amsmath}
+\setmainfont{DejaVu Serif}
+\hypersetup{hidelinks}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\setlength{\emergencystretch}{1.2em}
+\begin{document}
+\title{Balanceo de un péndulo de Furuta mediante Double DQN}
+\author{\IEEEauthorblockN{Equipo 4 · Bartolo, Leo y Emilio}\IEEEauthorblockA{Control Inteligente, Universidad Iberoamericana\\Otoño de 2026}}
+\maketitle
+\raggedbottom
+\begin{abstract}El motor sólo actúa sobre el brazo horizontal. Para sostener el péndulo vertical debe desplazar ese brazo a tiempo y conservar recorrido para la siguiente corrección. Estudiamos este compromiso entrenando en simulación una red que cada 10 ms elige uno de nueve voltajes. En una respuesta simulada de 10 s, el péndulo regresa cerca de 0° después del transitorio y el brazo conserva un desplazamiento cercano a −7°. El video de laboratorio documenta un intervalo de balanceo físico y una pérdida posterior de la vertical. Las imágenes permiten distinguir esas etapas; para cuantificar el error físico se requieren los encoders sincronizados con el mando.\end{abstract}
+
+\section*{I. Descripción de la implementación}\label{i.-descripciuxf3n-de-la-implementaciuxf3n}
+
+\subsection*{Modelo del sistema}\label{modelo-del-sistema}
+
+Se implementó el modelo no lineal de la práctica en PenduloQUBE.slx. El ángulo θ mide la posición del brazo respecto al centro y α la desviación respecto a la vertical superior. El estado incluye también sus velocidades. En el equilibrio buscado las cuatro componentes valen cero. Una pequeña desviación del péndulo produce un momento gravitacional que tiende a alejarlo de la vertical.
+
+El modelo calcula el par del motor como τ = kₘ(Vₘ − kₘθ̇)/Rₘ. A partir del par, la gravedad, el amortiguamiento y los términos centrífugos y de Coriolis, resuelve un sistema de dos ecuaciones acopladas para las aceleraciones. La matriz de inercia depende de α. Dos integraciones recuperan las posiciones. Las inercias nominales se calculan como Jᵣ = mᵣLᵣ²/12 y Jₚ = mₚLₚ²/12. El modelo satura internamente a ±12 V y la política de balanceo seleccionada pide como máximo ±8 V.
+
+\par\smallskip{\footnotesize\setlength{\tabcolsep}{1pt}\noindent\begin{tabular}{p{0.36\linewidth}p{0.59\linewidth}}\toprule
+Parámetro nominal en PenduloQUBE & Valor \\
+Resistencia de armadura & 8.4 Ω \\
+Constante de par & 0.042 N·m/A \\
+Masa y longitud del brazo & 0.095 kg y 0.085 m \\
+Masa y longitud del péndulo & 0.024 kg y 0.129 m \\
+Amortiguamiento viscoso del brazo & 0.0015 N·m·s/rad \\
+Amortiguamiento viscoso del péndulo & 0.0005 N·m·s/rad \\
+Gravedad & 9.81 m/s² \\
+\bottomrule\end{tabular}}\par\smallskip
+
+\subsection*{De las cuentas del encoder al voltaje}\label{de-las-cuentas-del-encoder-al-voltaje}
+
+\par\smallskip\noindent\includegraphics[width=\linewidth]{assets/img/encoders.png}\par
+
+\textbf{Fig. 1.} La conversión tiene una magnitud de 2π/2048 rad por cuenta. El brazo y el péndulo usan convenciones de signo distintas. El bloque inferior ajusta la referencia para que α sea cero arriba. En laboratorio se comprobaron esa referencia y el cero del brazo centrado.
+
+El filtro de entrenamiento es s/(0.005s + 1). Para ejecutarlo en un lazo discreto a 1 ms, el controlador usa la aproximación de Tustin: v{[}k{]} = (9/11)v{[}k−1{]} + (2000/11)Δp{[}k{]}. Para el péndulo se envuelve el incremento angular antes de filtrar, lo que evita derivar un salto artificial de una vuelta. Cada diez lecturas se actualiza el mando. Esta separación conserva el intervalo de decisión usado en entrenamiento y permite comprobar los límites entre decisiones.
+
+\par\smallskip\noindent\includegraphics[width=\linewidth]{assets/img/control.png}\par
+
+\textbf{Fig. 2.} El modelo físico conecta el módulo QAL con ControlDQN y lleva la orden al motor mediante una ganancia −1. La salida nuevaAccion identifica cada decisión; dos decisiones consecutivas pueden elegir el mismo voltaje.
+
+La ejecución en Monitor \& Tune usa el objetivo quarc\_win64.tlc. La conversión de la política a operaciones matriciales permitió compilar el modelo después de que el bloque RL Agent presentara un error de generación de código. dqn\_policy.m incorpora los pesos durante la compilación. En la versión archivada, el armado exige un flanco de ARMAR, al menos 100 lecturas, \textbar α\textbar{} ≤ 5°, \textbar θ\textbar{} ≤ 15° y ambas velocidades ≤ 1 rad/s en magnitud. Durante el control se dispara el paro si \textbar α\textbar{} ≥ 15°, \textbar θ\textbar{} ≥ 90° o aparece falloHW. La salida enclavada es 0 V.
+
+\textbf{Validación dinámica pendiente.} La práctica pide simular la misma entrada registrada en planta. Para cerrar esta prueba se requieren Vₘ(t), θ(t), α(t), condición inicial y punto del esquema donde se midió el voltaje. Con esas señales se podrán superponer las respuestas y comparar por eje el transitorio y el error RMS.
+
+\section*{II. Diseño del agente}\label{ii.-diseuxf1o-del-agente}
+
+\textbf{Observación y acción.} El agente observa {[}θ, α, θ̇, α̇{]} en radianes y rad/s. Una misma inclinación puede exigir acciones distintas según el péndulo se acerque a la vertical o se aleje de ella. Cada 10 ms se selecciona un voltaje de \{−8, −4, −1.5, −0.3, 0, 0.3, 1.5, 4, 8\} V. La mayor resolución cerca de cero permite correcciones pequeñas.
+
+\textbf{Recompensa.} En un paso válido, r = 1 − 10α² − 4θ² − 0.1α̇² − 0.05θ̇² − 0.02Vₘ². Un retardo unitario en la rama de voltaje hacia la recompensa evita el lazo algebraico. Cuando \textbar α\textbar{} \textgreater{} 15° o \textbar θ\textbar{} \textgreater{} 90° en entrenamiento, termina el episodio con recompensa −100. Las penalizaciones acumuladas antes del paro explican por qué un episodio puede sumar mucho menos que −100.
+
+\textbf{Política.} Una red de cuatro entradas, dos capas densas de 128 neuronas con ReLU y nueve salidas estima un valor Q por voltaje. En evaluación se toma el mayor Q. En entrenamiento se explora con una política ε-greedy y se reutilizan transiciones mediante memoria de experiencias. Double DQN elige la acción siguiente con la red en línea y la evalúa con la red objetivo.
+
+\par\smallskip{\footnotesize\setlength{\tabcolsep}{1pt}\noindent\begin{tabular}{p{0.36\linewidth}p{0.59\linewidth}}\toprule
+Ajuste & Configuración documentada \\
+Entrenamiento inicial & γ = 0.99, tasa de aprendizaje 0.001, gradiente limitado a 1 \\
+Memoria y red objetivo & 100 000 transiciones, lotes de 128, copia completa cada 200 actualizaciones \\
+Exploración inicial & ε = 1, mínimo 0.02, decaimiento 0.0001 \\
+Episodio & 5 s, hasta 500 decisiones; promedio móvil de 20 episodios \\
+Afinación desde agente2.mat & Tasa 0.0002; ε = 0.08, mínimo 0.01 y decaimiento 0.00001; meta de recompensa media 485 \\
+\bottomrule\end{tabular}}\par\smallskip
+
+\textbf{Por qué cambió el diseño.} En las notas del primer intento, el péndulo podía alcanzar la vertical mientras el motor quedaba lejos del centro. El equipo aumentó de 1 a 4 el peso de θ, de 0.005 a 0.02 el costo de voltaje y redujo la acción extrema de 10 a 8 V. Al modificar varios factores juntos, la diferencia observada describe el efecto conjunto.
+
+\textbf{Qué cambió al reentrenar.} El script histórico inicializa α en ±5° y θ en ±15°. La versión final reanuda agente2.mat con α en ±10° y θ en ±30°. Además varía θ̇ hasta ±150°/s. En la mitad de los reinicios, α̇ apunta hacia el centro con magnitud entre 30 y 130°/s; en los demás se muestrea entre −60 y +60°/s. Así se ensayan liberaciones con movimiento residual. Las notas también registran ruido de voltaje en la segunda etapa; su amplitud queda por identificar para reproducir esa sesión.
+
+\section*{III. Análisis de resultados}\label{iii.-anuxe1lisis-de-resultados}
+
+\subsection*{Aprendizaje en tres etapas}\label{aprendizaje-en-tres-etapas}
+
+\par\smallskip\noindent\includegraphics[width=\linewidth]{assets/img/fase1.png}\par
+
+\textbf{Fig. 3. Episodios 1--1000.} La recompensa es inicialmente negativa y presenta caídas profundas alrededor de los episodios 200--300. Después sube y se mantiene cerca de 400 en buena parte de la segunda mitad. El último episodio registra 425.0 y el promedio móvil 420.7. Las dos capturas compartidas del monitor del 4 de noviembre muestran la misma sesión.
+
+\par\smallskip\noindent\includegraphics[width=\linewidth]{assets/img/fase2.png}\par
+
+\textbf{Fig. 4. Episodios 1001--2000.} El monitor reinicia su contador horizontal al comenzar la sesión. Se observa una caída pronunciada durante el primer centenar local y recuperación posterior. El último episodio registra 417.7 y el promedio móvil 397.0. Las notas del equipo relacionan esta etapa con velocidades iniciales y ruido de voltaje.
+
+\par\smallskip\noindent\includegraphics[width=\linewidth]{assets/img/fase3.jpg}\par
+
+\textbf{Fig. 5. Episodios 2001--3000.} La curva publicada en el repositorio muestra retornos altos interrumpidos por episodios negativos. El promedio móvil final es aproximadamente 340.2. Las tres sesiones cambian las condiciones de entrenamiento. Comparar sus promedios finales por sí solos no identifica qué política tolera mejor la misma perturbación. La curva Episode Q0 representa la estimación del valor inicial del episodio y se interpreta por separado del retorno observado.
+
+\subsection*{Respuesta temporal en simulación}\label{respuesta-temporal-en-simulaciuxf3n}
+
+\par\smallskip\noindent\includegraphics[width=\linewidth]{assets/img/simulacion.png}\par
+
+\textbf{Fig. 6. Comprobación del agente.} En la captura del equipo, α oscila primero a ambos lados de la vertical y permanece cerca de 0° después del transitorio. El brazo se desplaza aproximadamente de +25° a −22° y termina alrededor de −7°. El voltaje presenta correcciones grandes al inicio y pulsos pequeños en régimen. Los valores son lecturas visuales. Un tiempo de establecimiento defendible exige fijar la banda y calcular cuánto tiempo permanece dentro de ella.
+
+El script evaluar.m de la revisión final selecciona agente3.mat y usa un inicio aleatorio. La imagen compartida por sí sola no identifica qué checkpoint ni qué condiciones iniciales la produjeron.
+
+\subsection*{Demostración física}\label{demostraciuxf3n-fuxedsica}
+
+\href{https://www.youtube.com/watch?v=SMdmXQPtpqU}{Reproducir la demostración en YouTube}
+
+\par\smallskip\noindent\includegraphics[width=\linewidth]{assets/img/secuencia.jpg}\par
+
+\textbf{Fig. 7. Secuencia de laboratorio.} Las vistas previas del propio video corresponden aproximadamente a 0, 9, 18 y 27 s, en ese orden. Al inicio se sostiene el conjunto con las manos. A los 9 s se observa la varilla próxima a la vertical sin sujeción visible. A los 18 s una mano cruza el campo visual; a los 27 s la varilla aparece inclinada. El clip documenta el comportamiento del equipo, pero la imagen no identifica el estado de ARMAR, el voltaje ni la causa de la caída.
+
+La verificación numérica incluida en ParaEvaluar/DQN\_verificacion.mat compara la política exportada con su agente de origen en 265 estados. Registra cero cambios de acción y un error máximo en Q de 4.67 × 10⁻⁵. En Git, el archivo de origen Agente\_Pausado\_20261104\_160552.mat y agente1.mat tienen contenido idéntico. Esto identifica la exportación archivada. Para identificar la red del video falta el registro de esa sesión.
+
+\textbf{Figura experimental por integrar.} Graficar θ, α y Vₘ contra un mismo reloj, con marcas de liberación y fin del balanceo. Indicar si el voltaje corresponde a la orden del agente o a la señal posterior a la ganancia −1.
+
+\subsection*{Comparación controlada con LQR en simulación}\label{comparaciuxf3n-controlada-con-lqr-en-simulaciuxf3n}
+
+Se realizó un ensayo complementario en Python a partir de las ecuaciones de PenduloQUBE.slx y los pesos publicados en ParaEvaluar/DQN\_pesos.mat. Ambas políticas parten de θ = +4°, α = −5° y velocidades nulas. Se simulan 10 s con Runge--Kutta de cuarto orden a 1 ms, medición cuantizada a 2048 cuentas por vuelta, velocidades filtradas y decisiones a 10 ms. El ensayo inicia con el control habilitado, sin retardo de armado. Se aplican los límites de paro de 15° para el péndulo y 90° para el brazo. El voltaje se expresa en la convención del modelo.
+
+Como referencia se diseñó un LQR discreto para la linealización en la vertical, con retención de orden cero, Q = diag(4, 10, 0.05, 0.1) y R = 0.02. La ley u = −Kx usa K ≈ {[}−7.464, 63.292, −3.206, 4.731{]}. El mando del LQR es continuo en amplitud y se satura a ±8 V. La DQN usa sus nueve niveles. El modelo qs3\_lqr\_ctrl.slx del equipo queda enlazado como antecedente; las métricas de la tabla proceden del ensayo complementario.
+
+\par\smallskip{\footnotesize\setlength{\tabcolsep}{1pt}\noindent\begin{tabular}{p{0.15\linewidth}p{0.14\linewidth}p{0.16\linewidth}p{0.30\linewidth}p{0.16\linewidth}}\toprule
+Política & Duración & RMS de α & θ medio, último segundo & RMS de Vₘ \\
+DQN & 10 s & 0.692° & −4.411° & 1.191 V \\
+LQR & 10 s & 0.694° & +0.054° & 1.294 V \\
+\bottomrule\end{tabular}}\par\smallskip
+
+\par\smallskip\noindent\includegraphics[width=\linewidth]{assets/files/comparacion.png}\par
+
+\textbf{Fig. 8.} Ante el mismo inicio, ambas políticas sostienen la vertical durante los 10 s con errores angulares RMS muy próximos. El LQR centra mejor el brazo y la DQN emplea menor voltaje RMS. Estos resultados corresponden a una condición inicial. En particular, los −4.411° de este ensayo y los aproximadamente −7° de la figura 6 proceden de corridas distintas.
+
+Script de reproducción · Datos DQN · Datos LQR · Pesos utilizados
+
+\section*{IV. Análisis de robustez}\label{iv.-anuxe1lisis-de-robustez}
+
+Con los pesos de la DQN congelados se repitió el ensayo nominal en 18 escenarios. Cada escenario modifica un solo valor del cuadro 2 de la práctica en −2 \% o +2 \%. Se incluyeron Rₘ, kₘ, mᵣ, Lᵣ, mₚ, Lₚ, Dᵣ, Dₚ y g. Las inercias se recalcularon al variar masa o longitud. La variación de g se incluyó para cubrir todo el cuadro nominal. Los 19 ensayos comparten condición inicial, observación, integrador, límites y horizonte.
+
+\par\smallskip\noindent\includegraphics[width=\linewidth]{assets/files/robustez.png}\par
+
+\textbf{Fig. 9.} El nominal produjo un RMS de α de 0.692°. Las 18 variaciones completaron los 10 s y sus RMS quedaron entre 0.708° y 0.896°. El mayor incremento se observó con Lᵣ +2 \% (0.896°, aproximadamente 30 \% sobre el nominal). El desplazamiento medio del brazo durante el último segundo varió aproximadamente de −8.68° a −2.74°. Un cambio pequeño en el error del péndulo puede acompañarse de un cambio apreciable en el centrado del brazo.
+
+La simulación acredita tolerancia local en los puntos evaluados. Las combinaciones simultáneas de parámetros, otras liberaciones y la planta física quedan fuera de ese conjunto. Las columnas de la tabla descargable identifican el factor aplicado, el tiempo simulado, ambas métricas angulares, el voltaje RMS y si se completó el horizonte.
+
+Tabla completa de resultados · Código del ensayo
+
+\section*{V. Discusión y conclusiones}\label{v.-discusiuxf3n-y-conclusiones}
+
+La política aprendida recupera la vertical en la comprobación simulada del equipo, aunque acepta un desplazamiento residual del brazo. La recompensa ayuda a interpretar esa solución: cada acción debe conciliar el error del péndulo, el centrado del brazo y el costo del voltaje. Una acción pequeña y discreta puede prolongar el equilibrio aun si persiste un error en θ. Las trazas permiten identificar el desplazamiento; aislar su causa requeriría comparar políticas con una sola modificación de diseño.
+
+El LQR se deriva de una linealización alrededor del equilibrio y de costos explícitos. En la DQN, esos compromisos se comunican mediante la recompensa y se aprenden a partir de transiciones simuladas. Ambos dependen de la fidelidad del modelo y de las señales disponibles. En el sistema físico, un pequeño cambio de velocidad al retirar la mano, el signo del mando, la resolución del encoder y la fricción pueden modificar la recuperación. Son explicaciones que pueden contrastarse con registros equivalentes.
+
+La evidencia física demuestra un intervalo de balanceo y delimita una pérdida posterior de la vertical. Las curvas de aprendizaje y las variaciones de parámetros aportan información complementaria: las primeras describen sesiones con exploración y condiciones cambiantes; las segundas evalúan la misma política en ensayos controlados. Para cerrar la comparación entre simulación y planta se necesitan las señales físicas en unidades y con marcas de tiempo.
+
+\section*{Evidencia, equipo y referencias}\label{evidencia-equipo-y-referencias}
+
+La consigna asigna Péndulo 1 al Equipo 4 e identifica a sus integrantes como Bartolo, Leo y Emilio. El historial público permite fechar entregables. Las responsabilidades individuales y las fechas originalmente planeadas deben confirmarse con el equipo.
+
+\par\smallskip{\footnotesize\setlength{\tabcolsep}{1pt}\noindent\begin{tabular}{p{0.21\linewidth}p{0.54\linewidth}p{0.19\linewidth}}\toprule
+Fecha registrada & Actividad acreditada & Revisión \\
+4 nov. 2026 & Modelo, entrenamiento inicial y segundo intento & 118ea2e, 9f00e36 \\
+14 nov. 2026 & Integración del modelo para evaluar en la planta física & 1f3f8aa \\
+18 nov. 2026 & Tercer agente, scripts actualizados y organización de archivos & 4583dc9, 12fc449 \\
+\bottomrule\end{tabular}}\par\smallskip
+
+\textbf{Plan y responsabilidades por completar.} Registrar por integrante las tareas de modelado, entrenamiento, integración experimental y análisis, con fechas previstas, fechas reales y enlace a la evidencia. La cuenta que publica un commit no acredita por sí sola la distribución del trabajo.
+
+\subsection*{Material reproducible}\label{material-reproducible}
+
+\begin{itemize}
+\tightlist
+\item
+  \href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/blob/12fc449a542a238cdea9a58ca7f912b1ff9bbae5/PenduloQUBE.slx}{Modelo no lineal}
+\item
+  \href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/blob/12fc449a542a238cdea9a58ca7f912b1ff9bbae5/entrenamiento.m}{Entrenamiento final}
+\item
+  \href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/blob/12fc449a542a238cdea9a58ca7f912b1ff9bbae5/evaluar.m}{Evaluación de diez segundos}
+\item
+  \href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/tree/12fc449a542a238cdea9a58ca7f912b1ff9bbae5/checkpoints_dqn/intento2}{Pesos de los tres agentes}
+\item
+  \href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/blob/12fc449a542a238cdea9a58ca7f912b1ff9bbae5/ParaEvaluar/pruebaReal_DQN.slx}{Modelo físico}
+\item
+  \href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/blob/12fc449a542a238cdea9a58ca7f912b1ff9bbae5/ParaEvaluar/dqn_qube_rt.m}{Supervisor discreto}
+\item
+  \href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/blob/12fc449a542a238cdea9a58ca7f912b1ff9bbae5/ParaEvaluar/dqn_policy.m}{Inferencia numérica}
+\item
+  \href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/blob/12fc449a542a238cdea9a58ca7f912b1ff9bbae5/ParaEvaluar/DQN_pesos.mat}{Pesos exportados}
+\item
+  \href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/blob/12fc449a542a238cdea9a58ca7f912b1ff9bbae5/ParaEvaluar/DQN_verificacion.mat}{Comparación numérica de la exportación}
+\item
+  \href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/blob/12fc449a542a238cdea9a58ca7f912b1ff9bbae5/ParaEvaluar/qs3_lqr_ctrl.slx}{Modelo LQR del repositorio}
+\end{itemize}
+
+\href{https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta/commits/main/}{Historial de desarrollo} · \href{https://github.com/HuberGiron/portafolio-just-the-docs}{Plantilla de documentación del curso}
+
+\textbf{Referencia académica.} A. López González y J. A. Caballero Mora, \emph{Proyecto Final -- Control Inteligente}, 29 de octubre de 2026, secs. 1, 2 y 4, Universidad Iberoamericana.\end{document}

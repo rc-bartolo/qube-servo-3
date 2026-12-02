@@ -1,0 +1,9 @@
+Informe de balanceo del QUBE-Servo 3
+
+Lectura local. Descomprimir y abrir vista-local.html. El video de YouTube requiere conexión. Los fotogramas y gráficas se incluyen en el paquete. El PDF en assets/files/informe.pdf usa IEEEtran.
+
+Just the Docs. Para integrar en el repositorio del equipo, copiar el contenido de esta carpeta en docs/ de la rama de publicación. En GitHub Pages, seleccionar esa rama y /docs como fuente de publicación. _config.yml selecciona Just the Docs. También es posible incorporar las páginas y assets a un sitio Just the Docs existente conservando su configuración y ajustando nav_order.
+
+Edición. Cada sección se edita en su .md y las figuras están en assets/img/ o assets/files/. Las nuevas mediciones físicas se integran en 03-resultados.md. Regenerar el PDF al actualizar las evidencias. La fuente informe.tex y IEEEtran.cls están en la raíz para compilar con XeLaTeX. vista-local.html es una instantánea de esta entrega.
+
+Reproducción numérica. En assets/files se incluyen ensayo_balance.py, DQN_pesos.mat, resultados.csv y las trazas de ambos controladores. Ejecutar python ensayo_balance.py con numpy, scipy y matplotlib instalados. El script reproduce los ensayos complementarios y deja sus gráficas y datos en esa misma carpeta. Referencia de código del equipo: 12fc449a542a238cdea9a58ca7f912b1ff9bbae5.
