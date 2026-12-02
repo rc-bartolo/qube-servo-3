@@ -1,14 +1,12 @@
 ---
 layout: default
 permalink: /05-discusion.html
-title: V. Discusión
-nav_order: 6
+title: IV. Discusión
+nav_order: 5
 ---
 
-# V. Discusión y conclusiones
+# IV. Discusión y conclusiones
 
-La política aprendida recupera la vertical en la comprobación simulada del equipo, aunque acepta un desplazamiento residual del brazo. La recompensa ayuda a interpretar esa solución: cada acción debe conciliar el error del péndulo, el centrado del brazo y el costo del voltaje. Una acción pequeña y discreta puede prolongar el equilibrio aun si persiste un error en θ. Las trazas permiten identificar el desplazamiento; aislar su causa requeriría comparar políticas con una sola modificación de diseño.
+Al entrenar el controlador buscamos mantener el péndulo arriba y devolver el brazo al centro. En la simulación conseguimos lo primero con un error residual visible en el segundo objetivo. Mientras α permanecía cerca de 0°, θ terminó alrededor de −7°. Al evaluar el balanceo, por tanto, revisamos los dos ángulos junto con el voltaje que aplicó la red.
 
-El LQR se deriva de una linealización alrededor del equilibrio y de costos explícitos. En la DQN, esos compromisos se comunican mediante la recompensa y se aprenden a partir de transiciones simuladas. Ambos dependen de la fidelidad del modelo y de las señales disponibles. En el sistema físico, un pequeño cambio de velocidad al retirar la mano, el signo del mando, la resolución del encoder y la fricción pueden modificar la recuperación. Son explicaciones que pueden contrastarse con registros equivalentes.
-
-La evidencia física demuestra un intervalo de balanceo y delimita una pérdida posterior de la vertical. Las curvas de aprendizaje y las variaciones de parámetros aportan información complementaria: las primeras describen sesiones con exploración y condiciones cambiantes; las segundas evalúan la misma política en ensayos controlados. Para cerrar la comparación entre simulación y planta se necesitan las señales físicas en unidades y con marcas de tiempo.
+Elegimos el agente 2 después de entrenarlo con movimiento inicial y ruido de voltaje. En el QUBE observamos que el péndulo podía mantenerse cerca de la vertical al retirar las manos, y que después podía perder el equilibrio. Para medir la duración de ese intervalo y comparar el error angular con el de Simulink, nos falta sincronizar las lecturas de los dos encoders con el mando aplicado y el estado del supervisor.
