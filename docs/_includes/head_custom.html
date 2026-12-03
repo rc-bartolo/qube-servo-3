@@ -1,1 +1,9 @@
-<link rel="stylesheet" href="{{ '/assets/css/qube.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/qube.css' | relative_url }}?v=rojo-2">
+<style>
+  .site-nav .nav-list .nav-list-item > a.nav-list-link[href="{{ page.url | relative_url }}"] {
+    background: #f8e6e8;
+    box-shadow: inset 3px 0 #e00034;
+    color: #a30b31;
+    font-weight: 700;
+  }
+</style>

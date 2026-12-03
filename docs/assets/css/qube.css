@@ -2,11 +2,14 @@
 body { color: var(--ink); }
 .side-bar { background: #faf6f3; border-color: var(--line); }
 .site-title { color: var(--ink); font-weight: 700; line-height: 1.18; }
-.site-header { border-bottom-color: var(--line); }
-.nav-list .nav-list-item .nav-list-link { color: #54464b; }
+.site-header { border-bottom: 3px solid var(--ibero); }
+.nav-list .nav-list-item .nav-list-link { color: var(--wine); }
 .nav-list .nav-list-item .nav-list-link.active { background: #f8e6e8; color: var(--wine); box-shadow: inset 3px 0 var(--ibero); }
 .main-content a, .site-footer a, .icon { color: var(--wine); }
-.main-content h1, .main-content h2, .main-content h3 { color: var(--ink); }
+.main-content h1 { color: var(--ibero); }
+.main-content h2, .main-content h3 { color: var(--wine); }
+.main-content > h1 { border-bottom: 2px solid var(--ibero); padding-bottom: .35em; }
+.site-nav .nav-list .nav-list-link:hover, .site-nav .nav-list .nav-list-link:focus-visible { background: #f8e6e8; color: var(--wine); }
 .main-content h1 { font-family: Georgia, serif; line-height: 1.09; letter-spacing: -.035em; }
 .main-content h2 { border-top: 1px solid var(--line); padding-top: .7em; }
 .main-content th { background: #f8edef; color: #541e2c; }
