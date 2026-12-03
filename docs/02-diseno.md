@@ -22,4 +22,4 @@ nav_order: 3
 
 **Ajustes de diseño.** En las primeras pruebas logramos mantener la varilla arriba mientras el brazo quedaba desplazado. Para acercarlo al centro, aumentamos de 1 a 4 el peso de θ. También elevamos de 0.005 a 0.02 el costo del voltaje y redujimos la acción extrema de 10 a 8 V. Como cambiamos los tres ajustes juntos, interpretamos su efecto en conjunto.
 
-**Segundo entrenamiento.** Partimos del primer agente e incorporamos velocidades iniciales y ruido de voltaje para representar la liberación manual del péndulo. Elegimos el agente 2, al completar 2000 episodios acumulados, como controlador final.
+**Ajuste fino (*fine-tuning*).** Cargamos los pesos del agente 1 y continuamos su entrenamiento durante 1000 episodios más. En esta segunda etapa variamos las velocidades iniciales del brazo (θ̇) y del péndulo (α̇) para representar el movimiento al soltar la varilla. También añadimos ruido al voltaje del motor (Vₘ). Guardamos la política resultante como agente 2 y la elegimos para la prueba final.

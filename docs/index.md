@@ -12,7 +12,7 @@ nav_order: 1
 
 ## Resumen
 
-El motor sólo actúa sobre el brazo horizontal. Para sostener el péndulo vertical debe desplazar ese brazo a tiempo y conservar recorrido para la siguiente corrección. Entrenamos dos agentes en simulación y elegimos el agente 2, correspondiente a los episodios 1001–2000, como versión final. Cada 10 ms nuestra red elige uno de nueve voltajes. En una respuesta simulada de 10 s, el péndulo regresa cerca de 0° después del transitorio y el brazo conserva un desplazamiento cercano a −7°. En el laboratorio sostuvimos la varilla cerca de la vertical y la soltamos. Grabamos un intervalo de balanceo antes de que el péndulo cayera.
+El motor sólo actúa sobre el brazo horizontal. Para sostener el péndulo vertical debe desplazar ese brazo a tiempo y conservar recorrido para la siguiente corrección. Entrenamos una misma red en dos etapas. Llamamos agente 1 a la versión de los primeros 1000 episodios y agente 2 a la que obtuvimos al continuar el entrenamiento hasta el episodio 2000. Cada 10 ms nuestra red elige uno de nueve voltajes. En una respuesta simulada de 10 s, el péndulo regresa cerca de 0° después del transitorio y el brazo conserva un desplazamiento cercano a −7°. En el laboratorio sostuvimos la varilla cerca de la vertical y la soltamos. Grabamos un intervalo de balanceo antes de que el péndulo cayera.
 
 **Palabras clave:** aprendizaje por refuerzo profundo, control de balanceo, péndulo rotatorio, Simulink, QUARC.
 

@@ -36,5 +36,3 @@ El filtro de entrenamiento es s/(0.005s + 1). Para ejecutarlo en un lazo discret
 **Fig. 2.** El modelo físico conecta el módulo QAL con ControlDQN y lleva la orden al motor mediante una ganancia −1. La salida nuevaAccion identifica cada decisión; dos decisiones consecutivas pueden elegir el mismo voltaje.
 
 Al compilar para Monitor & Tune con quarc_win64.tlc, encontramos un error de generación de código en el bloque RL Agent. Lo sustituimos por la evaluación matricial de la red. dqn_policy.m incorpora los pesos durante la compilación. En la versión archivada, el armado exige un flanco de ARMAR, al menos 100 lecturas, |α| ≤ 5°, |θ| ≤ 15° y ambas velocidades ≤ 1 rad/s en magnitud. Durante el control se dispara el paro si |α| ≥ 15°, |θ| ≥ 90° o aparece falloHW. La salida enclavada es 0 V.
-
-**Validación dinámica pendiente.** Para comparar la dinámica simulada con la respuesta del QUBE, nos falta registrar Vₘ(t), θ(t), α(t), condición inicial y punto del esquema donde se midió el voltaje. Con esas señales podremos superponer las respuestas y comparar por eje el transitorio y el error RMS.
