@@ -10,13 +10,14 @@ nav_order: 6
 <img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo.">
 </header>
 
-Somos Bartolo, Leo y Emilio, integrantes del Equipo 4. Trabajamos con el Péndulo 1. En nuestro repositorio conservamos el modelo de Simulink, los pesos del agente 2 y los archivos que utilizamos para llevar la política al QUBE.
+El Equipo 4 desarrolló el estabilizador del Péndulo 1. Leo González dirigió el entrenamiento de la DQN y su integración en el QUBE. Emilio desarrolló la primera red de subida y Bartolo entrenó la segunda, apoyó las pruebas de laboratorio y elaboró el informe.
 
-| Fecha del registro | Avance | Revisión |
-|---|---|---|
-| 4 nov. 2026 | Incorporamos el modelo y los primeros archivos de entrenamiento. | 118ea2e, 9f00e36 |
-| 14 nov. 2026 | Integramos el modelo para evaluar el controlador en la planta. | 1f3f8aa |
-| 18 nov. 2026 | Actualizamos los scripts y organizamos los archivos del proyecto. | 4583dc9, 12fc449 |
+| Periodo de 2026 | Hito |
+|---|---|
+| 29 oct.–4 nov. | Definición del objetivo de balanceo, modelado en Simulink y entrenamiento inicial de 1000 episodios. |
+| 10–18 nov. | Integración en QUARC y pruebas en planta. El 14 de noviembre se completaron otros 1000 episodios de ajuste fino del mismo agente. |
+| 19–28 nov. | Evaluación de dos redes de subida (*swing-up*) en simulación. Ninguna logró una captura reproducible desde la posición inferior. |
+| 1–2 dic. | Publicación del informe y de los videos de ambas etapas del estabilizador. |
 
 ## Archivos del proyecto
 

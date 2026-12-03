@@ -134,35 +134,41 @@
 <p>Al entrenar el controlador buscamos mantener el péndulo arriba y devolver el brazo al centro. En la simulación conseguimos lo primero con un error residual visible en el segundo objetivo. Mientras α permanecía cerca de 0°, θ terminó alrededor de −7°. Al evaluar el balanceo, por tanto, revisamos los dos ángulos junto con el voltaje que aplicó la red.</p>
 <p>En nuestra primera prueba física, el agente 1 sostuvo el péndulo cerca de la vertical durante unos dos segundos después de soltarlo. Al continuar el entrenamiento, expusimos a la misma red a liberaciones con movimiento y a variaciones del voltaje. En la prueba final con el agente 2 observamos un intervalo de balanceo más largo. Esta comparación describe los dos ensayos que grabamos.</p>
 </article><article id="s5"><header class="section-cover"><h1 id="evidencia-equipo-y-referencias">Evidencia, equipo y referencias</h1><img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo."></header>
-<p>Somos Bartolo, Leo y Emilio, integrantes del Equipo 4. Trabajamos con el Péndulo 1. En nuestro repositorio conservamos el modelo de Simulink, los pesos del agente 2 y los archivos que utilizamos para llevar la política al QUBE.</p>
+<p>El Equipo 4 desarrolló el estabilizador del Péndulo 1. Leo González
+dirigió el entrenamiento de la DQN y su integración en el QUBE. Emilio
+desarrolló la primera red de subida y Bartolo entrenó la segunda, apoyó
+las pruebas de laboratorio y elaboró el informe.</p>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col style="width: 50%" />
+<col style="width: 50%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th>Fecha del registro</th>
-<th>Avance</th>
-<th>Revisión</th>
+<th>Periodo de 2026</th>
+<th>Hito</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>4 nov. 2026</td>
-<td>Incorporamos el modelo y los primeros archivos de entrenamiento.</td>
-<td>118ea2e, 9f00e36</td>
+<td>29 oct.–4 nov.</td>
+<td>Definición del objetivo de balanceo, modelado en Simulink y
+entrenamiento inicial de 1000 episodios.</td>
 </tr>
 <tr class="even">
-<td>14 nov. 2026</td>
-<td>Integramos el modelo para evaluar el controlador en la planta.</td>
-<td>1f3f8aa</td>
+<td>10–18 nov.</td>
+<td>Integración en QUARC y pruebas en planta. El 14 de noviembre se
+completaron otros 1000 episodios de ajuste fino del mismo agente.</td>
 </tr>
 <tr class="odd">
-<td>18 nov. 2026</td>
-<td>Actualizamos los scripts y organizamos los archivos del proyecto.</td>
-<td>4583dc9, 12fc449</td>
+<td>19–28 nov.</td>
+<td>Evaluación de dos redes de subida (<em>swing-up</em>) en simulación.
+Ninguna logró una captura reproducible desde la posición inferior.</td>
+</tr>
+<tr class="even">
+<td>1–2 dic.</td>
+<td>Publicación del informe y de los videos de ambas etapas del
+estabilizador.</td>
 </tr>
 </tbody>
 </table>
