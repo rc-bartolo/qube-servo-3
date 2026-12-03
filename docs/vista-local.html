@@ -63,7 +63,14 @@
 <p>Al compilar el modelo para <em>Monitor &amp; Tune</em> con el objetivo <code>quarc_win64.tlc</code>, encontramos un error de generación de código en el bloque RL Agent. Lo sustituimos por la evaluación matricial de la red. La función <code>dqn_policy.m</code> incorpora los pesos durante la compilación.</p>
 <p><strong>Armado.</strong> Para habilitar el motor, el supervisor requiere un flanco de activación de <code>ARMAR</code> y al menos 100 lecturas. El péndulo debe estar a 5° o menos de la vertical y el brazo a 15° o menos del centro. La magnitud de la velocidad de cada eje debe ser de 1 rad/s o menos.</p>
 <p><strong>Paro.</strong> Durante el control, el supervisor corta el mando si el péndulo alcanza 15° de desviación, si el brazo alcanza 90° de desplazamiento o si se activa <code>falloHW</code>. Estos límites aplican en ambos sentidos. Tras el paro, el mando queda enclavado en 0 V.</p>
-</article><article id="s2"><header class="section-cover"><h1 id="ii.-diseño-del-agente">II. Diseño del agente</h1><img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo."></header>
+</article><article id="s2"><header class="section-cover">
+<h1>
+<ol start="2" type="I">
+<li>Diseño del agente
+</h1>
+<img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo.">
+</header></li>
+</ol>
 <p><strong>Observación y acción.</strong> El agente observa [θ, α, θ̇, α̇] en radianes y rad/s. Una misma inclinación puede exigir acciones distintas según el péndulo se acerque a la vertical o se aleje de ella. Cada 10 ms nuestra política elige un voltaje de {−8, −4, −1.5, −0.3, 0, 0.3, 1.5, 4, 8} V. La mayor resolución cerca de cero permite correcciones pequeñas.</p>
 <h3 id="recompensa-por-paso">Recompensa por paso</h3>
 <p>En cada paso válido, el agente recibe un punto de partida de 1. Restamos las penalizaciones por desviación angular, velocidad y voltaje aplicado según la expresión</p>
@@ -102,9 +109,10 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Ajustes de diseño.</strong> En las primeras pruebas logramos mantener la varilla arriba mientras el brazo quedaba desplazado. Para acercarlo al centro, aumentamos de 1 a 4 el peso de θ. También elevamos de 0.005 a 0.02 el costo del voltaje y redujimos la acción extrema de 10 a 8 V. Como cambiamos los tres ajustes juntos, interpretamos su efecto en conjunto.</p>
-<p><strong>Ajuste fino (<em>fine-tuning</em>).</strong> Cargamos los pesos del agente 1 y continuamos su entrenamiento durante 1000 episodios más. En esta segunda etapa variamos las velocidades iniciales del brazo (θ̇) y del péndulo (α̇) para representar el movimiento al soltar la varilla. También añadimos ruido al voltaje del motor (Vₘ). Guardamos la política resultante como agente 2 y la elegimos para la prueba final.</p>
-</article><article id="s3"><header class="section-cover"><h1 id="iii.-análisis-de-resultados">III. Análisis de resultados</h1><img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo."></header>
+<h3 id="ajustes-de-diseño-y-etapas-de-entrenamiento">Ajustes de diseño y etapas de entrenamiento</h3>
+<p><strong>Intento 1 (2000 episodios).</strong> La recompensa asignaba un peso de 10 al error del péndulo, 1 al error del brazo y 0.005 al voltaje al cuadrado. Las acciones disponibles eran −10, −5, −2, −0.5, 0, 0.5, 2, 5 y 10 V. El péndulo alcanzaba la vertical, pero el brazo permanecía desplazado y se observaron cambios bruscos de mando.</p>
+<p><strong>Intento 2 (configuración seleccionada).</strong> El peso del error del brazo aumentó a 4 y el del voltaje a 0.02. Se conservaron los pesos de 10 para la inclinación, 0.1 para la velocidad del péndulo y 0.05 para la del brazo, así como el castigo terminal de −100. Con los nueve voltajes entre −8 y +8 V, incluidos los pasos finos de ±0.3 V, las notas registran un brazo más próximo al centro y transiciones de voltaje más suaves. La exploración inicial fue del 100 %, con un mínimo del 2 % y decaimiento de 0.0001 por paso.</p>
+<p><strong>Agentes 1 y 2 dentro del intento 2.</strong> Tras los primeros 1000 episodios se guardó el agente 1. En la planta, el pequeño impulso al retirar la mano podía desestabilizar la varilla. Para obtener el agente 2 se retomaron esos pesos y se entrenó durante 1000 episodios adicionales con velocidades iniciales en ambos ejes y ruido en el voltaje del motor. El equipo observó una mejora y eligió esta versión para la demostración final.</p></article><article id="s3"><header class="section-cover"><h1 id="iii.-análisis-de-resultados">III. Análisis de resultados</h1><img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo."></header>
 <h2 id="del-primer-entrenamiento-al-agente-final">Del primer entrenamiento al agente final</h2>
 <p><img src="assets/img/fase1.png" alt="Recompensa por episodio del primer agente" /></p>
 <p><strong>Fig. 3. Agente 1, episodios 1–1000.</strong> Durante los primeros 300 episodios obtuvimos recompensas negativas y observamos varias caídas pronunciadas. En la segunda mitad de la sesión, el promedio móvil se mantuvo cerca de 400. Cerramos con una recompensa de 425.0 en el último episodio y un promedio de 420.7 en los últimos 20.</p>

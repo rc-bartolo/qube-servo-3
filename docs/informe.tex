@@ -65,9 +65,13 @@ Exploración inicial & ε = 1, mínimo 0.02, decaimiento 0.0001 \\
 Episodio & 5 s, hasta 500 decisiones; promedio móvil de 20 episodios \\
 \bottomrule\end{tabular}}\par\smallskip
 
-\textbf{Ajustes de diseño.} En las primeras pruebas logramos mantener la varilla arriba mientras el brazo quedaba desplazado. Para acercarlo al centro, aumentamos de 1 a 4 el peso de θ. También elevamos de 0.005 a 0.02 el costo del voltaje y redujimos la acción extrema de 10 a 8 V. Como cambiamos los tres ajustes juntos, interpretamos su efecto en conjunto.
+\subsubsection*{Ajustes de diseño y etapas de entrenamiento}\label{ajustes-de-diseuxf1o-y-etapas-de-entrenamiento}
 
-\textbf{Ajuste fino (\emph{fine-tuning}).} Cargamos los pesos del agente 1 y continuamos su entrenamiento durante 1000 episodios más. En esta segunda etapa variamos las velocidades iniciales del brazo (θ̇) y del péndulo (α̇) para representar el movimiento al soltar la varilla. También añadimos ruido al voltaje del motor (Vₘ). Guardamos la política resultante como agente 2 y la elegimos para la prueba final.
+\textbf{Intento 1 (2000 episodios).} La recompensa asignaba un peso de 10 al error del péndulo, 1 al error del brazo y 0.005 al voltaje al cuadrado. Las acciones disponibles eran −10, −5, −2, −0.5, 0, 0.5, 2, 5 y 10 V. El péndulo alcanzaba la vertical, pero el brazo permanecía desplazado y se observaron cambios bruscos de mando.
+
+\textbf{Intento 2 (configuración seleccionada).} El peso del error del brazo aumentó a 4 y el del voltaje a 0.02. Se conservaron los pesos de 10 para la inclinación, 0.1 para la velocidad del péndulo y 0.05 para la del brazo, así como el castigo terminal de −100. Con los nueve voltajes entre −8 y +8 V, incluidos los pasos finos de ±0.3 V, las notas registran un brazo más próximo al centro y transiciones de voltaje más suaves. La exploración inicial fue del 100 \%, con un mínimo del 2 \% y decaimiento de 0.0001 por paso.
+
+\textbf{Agentes 1 y 2 dentro del intento 2.} Tras los primeros 1000 episodios se guardó el agente 1. En la planta, el pequeño impulso al retirar la mano podía desestabilizar la varilla. Para obtener el agente 2 se retomaron esos pesos y se entrenó durante 1000 episodios adicionales con velocidades iniciales en ambos ejes y ruido en el voltaje del motor. El equipo observó una mejora y eligió esta versión para la demostración final.
 
 \section*{III. Análisis de resultados}\label{iii.-anuxe1lisis-de-resultados}
 
