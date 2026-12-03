@@ -35,4 +35,10 @@ El filtro de entrenamiento es s/(0.005s + 1). Para ejecutarlo en un lazo discret
 
 **Fig. 2.** El modelo físico conecta el módulo QAL con ControlDQN y lleva la orden al motor mediante una ganancia −1. La salida nuevaAccion identifica cada decisión; dos decisiones consecutivas pueden elegir el mismo voltaje.
 
-Al compilar para Monitor & Tune con quarc_win64.tlc, encontramos un error de generación de código en el bloque RL Agent. Lo sustituimos por la evaluación matricial de la red. dqn_policy.m incorpora los pesos durante la compilación. En la versión archivada, el armado exige un flanco de ARMAR, al menos 100 lecturas, |α| ≤ 5°, |θ| ≤ 15° y ambas velocidades ≤ 1 rad/s en magnitud. Durante el control se dispara el paro si |α| ≥ 15°, |θ| ≥ 90° o aparece falloHW. La salida enclavada es 0 V.
+### Ejecución en tiempo real
+
+Al compilar el modelo para *Monitor & Tune* con el objetivo `quarc_win64.tlc`, encontramos un error de generación de código en el bloque RL Agent. Lo sustituimos por la evaluación matricial de la red. La función `dqn_policy.m` incorpora los pesos durante la compilación.
+
+**Armado.** Para habilitar el motor, el supervisor requiere un flanco de activación de `ARMAR` y al menos 100 lecturas. El péndulo debe estar a 5° o menos de la vertical y el brazo a 15° o menos del centro. La magnitud de la velocidad de cada eje debe ser de 1 rad/s o menos.
+
+**Paro.** Durante el control, el supervisor corta el mando si el péndulo alcanza 15° de desviación, si el brazo alcanza 90° de desplazamiento o si se activa `falloHW`. Estos límites aplican en ambos sentidos. Tras el paro, el mando queda enclavado en 0 V.

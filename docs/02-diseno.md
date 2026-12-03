@@ -9,9 +9,19 @@ nav_order: 3
 
 **Observación y acción.** El agente observa [θ, α, θ̇, α̇] en radianes y rad/s. Una misma inclinación puede exigir acciones distintas según el péndulo se acerque a la vertical o se aleje de ella. Cada 10 ms nuestra política elige un voltaje de {−8, −4, −1.5, −0.3, 0, 0.3, 1.5, 4, 8} V. La mayor resolución cerca de cero permite correcciones pequeñas.
 
-**Recompensa.** En un paso válido, r = 1 − 10α² − 4θ² − 0.1α̇² − 0.05θ̇² − 0.02Vₘ². Un retardo unitario en la rama de voltaje hacia la recompensa evita el lazo algebraico. Cuando |α| > 15° o |θ| > 90° en entrenamiento, termina el episodio con recompensa −100. Las penalizaciones acumuladas antes del paro explican por qué un episodio puede sumar mucho menos que −100.
+### Recompensa por paso
 
-**Política.** Una red de cuatro entradas, dos capas densas de 128 neuronas con ReLU y nueve salidas estima un valor Q por voltaje. Durante el entrenamiento exploramos con una política ε-greedy y reutilizamos transiciones guardadas en memoria. Al evaluar, elegimos el voltaje con el mayor Q. Double DQN elige la acción siguiente con la red en línea y la evalúa con la red objetivo.
+En cada paso válido, el agente recibe un punto de partida de 1. Restamos las penalizaciones por desviación angular, velocidad y voltaje aplicado según la expresión
+
+*r* = 1 − 10α² − 4θ² − 0.1α̇² − 0.05θ̇² − 0.02Vₘ².
+
+Usamos un retardo unitario en la señal de voltaje que entra al cálculo de la recompensa para evitar un lazo algebraico.
+
+**Fin del episodio.** Si el péndulo se desvía más de 15° de la vertical o el brazo se aleja más de 90° del centro, terminamos el episodio con una recompensa de −100 en ese paso. El retorno total puede ser menor que −100 porque también incluye las penalizaciones de los pasos anteriores.
+
+### Selección de acciones
+
+Una red de cuatro entradas, dos capas densas de 128 neuronas con ReLU y nueve salidas estima un valor Q por voltaje. Durante el entrenamiento exploramos con una política ε-greedy y reutilizamos transiciones guardadas en memoria. Al evaluar, elegimos el voltaje con el mayor Q. Double DQN elige la acción siguiente con la red en línea y la evalúa con la red objetivo.
 
 | Ajuste | Configuración documentada |
 |---|---|
