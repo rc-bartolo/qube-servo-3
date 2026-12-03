@@ -1,0 +1,20 @@
+:root { --ibero: #e00034; --wine: #a30b31; --ink: #30252a; --line: #e6dcd9; }
+body { color: var(--ink); }
+.side-bar { background: #faf6f3; border-color: var(--line); }
+.site-title { color: var(--ink); font-weight: 700; line-height: 1.18; }
+.site-header { border-bottom-color: var(--line); }
+.nav-list .nav-list-item .nav-list-link { color: #54464b; }
+.nav-list .nav-list-item .nav-list-link.active { background: #f8e6e8; color: var(--wine); box-shadow: inset 3px 0 var(--ibero); }
+.main-content a, .site-footer a, .icon { color: var(--wine); }
+.main-content h1, .main-content h2, .main-content h3 { color: var(--ink); }
+.main-content h1 { font-family: Georgia, serif; line-height: 1.09; letter-spacing: -.035em; }
+.main-content h2 { border-top: 1px solid var(--line); padding-top: .7em; }
+.main-content th { background: #f8edef; color: #541e2c; }
+.qube-cover { background: #fffaf7; border: 1px solid var(--line); border-top: 5px solid var(--ibero); border-radius: 12px; padding: clamp(18px, 3vw, 32px); margin: .5rem 0 1.5rem; }
+.qube-cover .cover-meta { color: var(--wine); font-size: .83rem; font-weight: 700; margin: 0 0 .85rem; }
+.qube-cover .cover-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; align-items: center; }
+.qube-cover h1 { font-size: clamp(2rem, 3.6vw, 3rem) !important; margin: 0; }
+.qube-cover img { display: block; width: 100%; height: auto; }
+.qube-cover .credits { border-top: 1px solid var(--line); padding-top: .8rem; margin: 1rem 0 0; font-size: .9rem; }
+.main-content a:focus-visible, .nav-list-link:focus-visible { outline: 3px solid var(--ibero); outline-offset: 2px; }
+@media (max-width: 680px) { .qube-cover .cover-grid { grid-template-columns: 1fr; } .qube-cover img { width: min(100%, 280px); margin: 0 auto; } }

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252">
+  <defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#e7cac5"/></pattern></defs>
+  <rect width="400" height="252" rx="16" fill="#fff5eb"/>
+  <rect x="10" y="10" width="380" height="232" rx="12" fill="url(#grid)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M51 207h297" stroke="#977d79" stroke-width="2"/>
+    <path d="M132 88a65 65 0 0 1 92-35" stroke="#cb9693" stroke-width="2" stroke-dasharray="4 6"/>
+    <path d="m217 46 8 7-10 3" stroke="#cb9693" stroke-width="2"/>
+    <g stroke="#38252b" stroke-width="3">
+      <!-- The rotary base, arm, and upright rod. -->
+      <path d="m141 180 38-13 50 11-39 15z" fill="#ff9b9d"/>
+      <path d="m141 180 49 13v14l-49-13z" fill="#e00034"/>
+      <path d="m190 193 39-15v15l-39 14z" fill="#a40b32"/>
+      <path d="M180 174v-9l30-8" stroke-width="7"/>
+      <path d="m210 158-13-112" stroke="#e00034" stroke-width="6"/>
+      <circle cx="210" cy="158" r="5" fill="#fff5eb"/>
+      <circle cx="197" cy="46" r="4" fill="#e00034"/>
+      <!-- A seated tuxedo cat follows the rod with one paw. -->
+      <path d="M83 202c-27 3-33-17-26-30 4-7 10-6 9 1-1 11 4 19 18 15" fill="#38252b"/>
+      <path d="M77 202c-3-18-1-42 9-57-8-9-8-20-5-29l-1-17 14 10c5-2 11-2 17-1l12-11 2 19c4 7 3 14-1 21l-9 8c8 1 15-6 20-13 4-5 10-2 8 3-4 13-14 22-26 25l3 41z" fill="#38252b"/>
+      <path d="M104 146c7 7 8 19 7 32-1 9 3 19 8 23h-16c-4-15-6-40 1-55z" fill="#fff5eb" stroke="none"/>
+      <path d="m84 106 6 5-5 2zm35 4 3-6 1 9z" fill="#ff9b9d" stroke="none"/>
+      <path d="M91 123q4-4 7-1m10-2q4-4 7-1" stroke="#fff5eb" stroke-width="2.5"/>
+      <path d="m102 126 4 1-2 3z" fill="#ff9b9d" stroke="none"/>
+      <path d="m88 130-11 1m13 3-11 4m36-12 12-4" stroke="#977d79" stroke-width="1.5"/>
+      <!-- A second cat crouches next to the base. -->
+      <path d="M315 191c18-2 19-19 15-30-2-7 4-9 8-3 12 21 2 43-20 46" fill="#e00034"/>
+      <path d="M251 201c-3-4-2-8 3-10l12-3c-6-3-11-8-12-15l-5-17 14 5c4-3 10-5 16-4l10-11 3 17c9 0 18 5 24 14 6 9 8 17 8 25z" fill="#f4b69b"/>
+      <path d="m253 160 9 4-5 4m26-7 4-8 2 10" fill="#e57475" stroke="none"/>
+      <path d="m272 160 3 6m4-7 2 6m23 7-5 7m12 0-5 7" stroke="#a4403e" stroke-width="3"/>
+      <path d="M257 173q3 2 6-1m8-1q3 2 6-1m-19 18 10-1m16 15 10-2" stroke-width="2"/>
+      <path d="m265 176 3-1-1 3z" fill="#38252b"/>
+      <path d="m257 179-12 2m13 1-10 4" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

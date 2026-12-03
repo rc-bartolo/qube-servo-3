@@ -5,10 +5,14 @@ title: Informe de balanceo
 nav_order: 1
 ---
 
-# Balanceo de un péndulo de Furuta mediante Double DQN
-
-**Universidad Iberoamericana · Control Inteligente · Equipo 4 · Otoño 2026**  
-**Unidad experimental:** Péndulo 1, Quanser QUBE-Servo 3. **Integrantes:** Bartolo, Leo y Emilio.
+<header class="qube-cover">
+  <p class="cover-meta">Universidad Iberoamericana · Control Inteligente · Otoño 2026</p>
+  <div class="cover-grid">
+    <h1>Balanceo de un péndulo de Furuta mediante Double DQN</h1>
+    <img src="assets/img/gatitos-qube.svg" width="400" height="252" alt="">
+  </div>
+  <p class="credits"><strong>Equipo 4</strong> · Bartolo, Leo y Emilio<br>Quanser QUBE-Servo 3 · Péndulo 1</p>
+</header>
 
 ## Resumen
 
