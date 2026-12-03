@@ -9,7 +9,7 @@ nav_order: 1
   <p class="cover-meta">Universidad Iberoamericana · Control Inteligente · Otoño 2026</p>
   <div class="cover-grid">
     <h1>Balanceo de un péndulo de Furuta mediante Double DQN</h1>
-    <img src="assets/img/gatitos-qube.svg" width="400" height="252" alt="">
+    <img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo.">
   </div>
   <p class="credits"><strong>Equipo 4</strong> · Bartolo, Leo y Emilio<br>Quanser QUBE-Servo 3 · Péndulo 1</p>
 </header>

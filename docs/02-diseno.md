@@ -5,7 +5,10 @@ title: II. Diseño del agente
 nav_order: 3
 ---
 
-# II. Diseño del agente
+<header class="section-cover">
+<h1>II. Diseño del agente</h1>
+<img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo.">
+</header>
 
 **Observación y acción.** El agente observa [θ, α, θ̇, α̇] en radianes y rad/s. Una misma inclinación puede exigir acciones distintas según el péndulo se acerque a la vertical o se aleje de ella. Cada 10 ms nuestra política elige un voltaje de {−8, −4, −1.5, −0.3, 0, 0.3, 1.5, 4, 8} V. La mayor resolución cerca de cero permite correcciones pequeñas.
 

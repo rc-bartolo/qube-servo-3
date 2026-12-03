@@ -2,7 +2,7 @@
   <p class="cover-meta">Universidad Iberoamericana · Control Inteligente · Otoño 2026</p>
   <div class="cover-grid">
     <h1>Balanceo de un péndulo de Furuta mediante Double DQN</h1>
-    <img src="assets/img/gatitos-qube.svg" width="400" height="252" alt="">
+    <img src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="">
   </div>
   <p class="credits"><strong>Equipo 4</strong> · Bartolo, Leo y Emilio<br>Quanser QUBE-Servo 3 · Péndulo 1</p>
 </header>
@@ -11,7 +11,7 @@
 <p>El motor sólo actúa sobre el brazo horizontal. Para sostener el péndulo vertical debe desplazar ese brazo a tiempo y conservar recorrido para la siguiente corrección. Entrenamos una misma red en dos etapas. Llamamos agente 1 a la versión de los primeros 1000 episodios y agente 2 a la que obtuvimos al continuar el entrenamiento hasta el episodio 2000. Cada 10 ms nuestra red elige uno de nueve voltajes. En una respuesta simulada de 10 s, el péndulo regresa cerca de 0° después del transitorio y el brazo conserva un desplazamiento cercano a −7°. En el laboratorio sostuvimos la varilla cerca de la vertical y la soltamos. Grabamos un intervalo de balanceo antes de que el péndulo cayera.</p>
 <p><strong>Palabras clave:</strong> aprendizaje por refuerzo profundo, control de balanceo, péndulo rotatorio, Simulink, QUARC.</p>
 <p><a href="assets/files/informe.pdf">Informe en formato IEEE (PDF)</a> · <a href="https://github.com/LeoGonYama39/deep_QLearningParaPenduloFuruta">Código del equipo en GitHub</a></p>
-</article><article id="s1"><h1 id="i.-descripción-de-la-implementación">I. Descripción de la implementación</h1>
+</article><article id="s1"><header class="section-cover"><h1 id="i.-descripción-de-la-implementación">I. Descripción de la implementación</h1><img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo."></header>
 <h2 id="modelo-del-sistema">Modelo del sistema</h2>
 <p>Modelamos el brazo y el péndulo en Simulink con el archivo PenduloQUBE.slx. El ángulo θ mide la posición del brazo respecto al centro y α la desviación respecto a la vertical superior. El estado incluye también sus velocidades. En el equilibrio buscado las cuatro componentes valen cero. Una pequeña desviación del péndulo produce un momento gravitacional que tiende a alejarlo de la vertical.</p>
 <p>El modelo calcula el par del motor como τ = kₘ(Vₘ − kₘθ̇)/Rₘ. A partir del par, la gravedad, el amortiguamiento y los términos centrífugos y de Coriolis, resuelve un sistema de dos ecuaciones acopladas para las aceleraciones. La matriz de inercia depende de α. Dos integraciones recuperan las posiciones. Las inercias nominales se calculan como Jᵣ = mᵣLᵣ²/12 y Jₚ = mₚLₚ²/12. El modelo satura internamente a ±12 V y la política de balanceo seleccionada pide como máximo ±8 V.</p>
@@ -63,7 +63,7 @@
 <p>Al compilar el modelo para <em>Monitor &amp; Tune</em> con el objetivo <code>quarc_win64.tlc</code>, encontramos un error de generación de código en el bloque RL Agent. Lo sustituimos por la evaluación matricial de la red. La función <code>dqn_policy.m</code> incorpora los pesos durante la compilación.</p>
 <p><strong>Armado.</strong> Para habilitar el motor, el supervisor requiere un flanco de activación de <code>ARMAR</code> y al menos 100 lecturas. El péndulo debe estar a 5° o menos de la vertical y el brazo a 15° o menos del centro. La magnitud de la velocidad de cada eje debe ser de 1 rad/s o menos.</p>
 <p><strong>Paro.</strong> Durante el control, el supervisor corta el mando si el péndulo alcanza 15° de desviación, si el brazo alcanza 90° de desplazamiento o si se activa <code>falloHW</code>. Estos límites aplican en ambos sentidos. Tras el paro, el mando queda enclavado en 0 V.</p>
-</article><article id="s2"><h1 id="ii.-diseño-del-agente">II. Diseño del agente</h1>
+</article><article id="s2"><header class="section-cover"><h1 id="ii.-diseño-del-agente">II. Diseño del agente</h1><img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo."></header>
 <p><strong>Observación y acción.</strong> El agente observa [θ, α, θ̇, α̇] en radianes y rad/s. Una misma inclinación puede exigir acciones distintas según el péndulo se acerque a la vertical o se aleje de ella. Cada 10 ms nuestra política elige un voltaje de {−8, −4, −1.5, −0.3, 0, 0.3, 1.5, 4, 8} V. La mayor resolución cerca de cero permite correcciones pequeñas.</p>
 <h3 id="recompensa-por-paso">Recompensa por paso</h3>
 <p>En cada paso válido, el agente recibe un punto de partida de 1. Restamos las penalizaciones por desviación angular, velocidad y voltaje aplicado según la expresión</p>
@@ -104,7 +104,7 @@
 </table>
 <p><strong>Ajustes de diseño.</strong> En las primeras pruebas logramos mantener la varilla arriba mientras el brazo quedaba desplazado. Para acercarlo al centro, aumentamos de 1 a 4 el peso de θ. También elevamos de 0.005 a 0.02 el costo del voltaje y redujimos la acción extrema de 10 a 8 V. Como cambiamos los tres ajustes juntos, interpretamos su efecto en conjunto.</p>
 <p><strong>Ajuste fino (<em>fine-tuning</em>).</strong> Cargamos los pesos del agente 1 y continuamos su entrenamiento durante 1000 episodios más. En esta segunda etapa variamos las velocidades iniciales del brazo (θ̇) y del péndulo (α̇) para representar el movimiento al soltar la varilla. También añadimos ruido al voltaje del motor (Vₘ). Guardamos la política resultante como agente 2 y la elegimos para la prueba final.</p>
-</article><article id="s3"><h1 id="iii.-análisis-de-resultados">III. Análisis de resultados</h1>
+</article><article id="s3"><header class="section-cover"><h1 id="iii.-análisis-de-resultados">III. Análisis de resultados</h1><img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo."></header>
 <h2 id="del-primer-entrenamiento-al-agente-final">Del primer entrenamiento al agente final</h2>
 <p><img src="assets/img/fase1.png" alt="Recompensa por episodio del primer agente" /></p>
 <p><strong>Fig. 3. Agente 1, episodios 1–1000.</strong> Durante los primeros 300 episodios obtuvimos recompensas negativas y observamos varias caídas pronunciadas. En la segunda mitad de la sesión, el promedio móvil se mantuvo cerca de 400. Cerramos con una recompensa de 425.0 en el último episodio y un promedio de 420.7 en los últimos 20.</p>
@@ -130,10 +130,10 @@
 <p><img src="assets/img/video-0.jpg" alt="Preparación manual de la varilla al inicio" /> <img src="assets/img/video-9.jpg" alt="Varilla próxima a la vertical con las manos retiradas a los nueve segundos" /> <img src="assets/img/video-18.jpg" alt="Una mano delante del péndulo en el segundo dieciocho" /> <img src="assets/img/video-27.jpg" alt="Péndulo inclinado en el segundo veintisiete" /></p>
 <p><strong>Fig. 6. Ensayo en el QUBE-Servo 3.</strong> Al inicio sostuvimos el péndulo cerca de la vertical. Hacia el segundo 9 ya habíamos retirado las manos y la varilla seguía arriba. En el segundo 18 una mano pasa frente al equipo y hacia el segundo 27 la varilla aparece inclinada.</p>
 <p><strong>Comprobación de la exportación.</strong> En el archivo de verificación de nuestra primera exportación comprobamos que la red y su implementación matricial eligieron el mismo voltaje en 265 estados. La diferencia máxima entre sus valores Q fue 4.67 × 10⁻⁵. Esta prueba corresponde a los pesos del primer agente.</p>
-</article><article id="s4"><h1 id="iv.-discusión-y-conclusiones">IV. Discusión y conclusiones</h1>
+</article><article id="s4"><header class="section-cover"><h1 id="iv.-discusión-y-conclusiones">IV. Discusión y conclusiones</h1><img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo."></header>
 <p>Al entrenar el controlador buscamos mantener el péndulo arriba y devolver el brazo al centro. En la simulación conseguimos lo primero con un error residual visible en el segundo objetivo. Mientras α permanecía cerca de 0°, θ terminó alrededor de −7°. Al evaluar el balanceo, por tanto, revisamos los dos ángulos junto con el voltaje que aplicó la red.</p>
 <p>En nuestra primera prueba física, el agente 1 sostuvo el péndulo cerca de la vertical durante unos dos segundos después de soltarlo. Al continuar el entrenamiento, expusimos a la misma red a liberaciones con movimiento y a variaciones del voltaje. En la prueba final con el agente 2 observamos un intervalo de balanceo más largo. Esta comparación describe los dos ensayos que grabamos.</p>
-</article><article id="s5"><h1 id="evidencia-equipo-y-referencias">Evidencia, equipo y referencias</h1>
+</article><article id="s5"><header class="section-cover"><h1 id="evidencia-equipo-y-referencias">Evidencia, equipo y referencias</h1><img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo."></header>
 <p>Somos Bartolo, Leo y Emilio, integrantes del Equipo 4. Trabajamos con el Péndulo 1. En nuestro repositorio conservamos el modelo de Simulink, los pesos del agente 2 y los archivos que utilizamos para llevar la política al QUBE.</p>
 <table>
 <colgroup>

@@ -21,3 +21,7 @@ body { color: var(--ink); }
 .qube-cover .credits { border-top: 1px solid var(--line); padding-top: .8rem; margin: 1rem 0 0; font-size: .9rem; }
 .main-content a:focus-visible, .nav-list-link:focus-visible { outline: 3px solid var(--ibero); outline-offset: 2px; }
 @media (max-width: 680px) { .qube-cover .cover-grid { grid-template-columns: 1fr; } .qube-cover img { width: min(100%, 280px); margin: 0 auto; } }
+
+.section-cover { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem 1.25rem; padding:1rem 0; border-bottom:2px solid var(--ibero); margin:0 0 1.5rem; }
+.section-cover h1 { flex:1 1 12rem; color:var(--ibero); margin:0; }
+.section-cover .qube-trio { width:clamp(110px,24vw,172px); height:auto; }

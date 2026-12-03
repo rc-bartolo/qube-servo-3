@@ -5,7 +5,10 @@ title: III. Resultados
 nav_order: 4
 ---
 
-# III. Análisis de resultados
+<header class="section-cover">
+<h1>III. Análisis de resultados</h1>
+<img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo.">
+</header>
 
 ## Del primer entrenamiento al agente final
 

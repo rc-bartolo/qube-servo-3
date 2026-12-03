@@ -5,7 +5,10 @@ title: I. Implementación
 nav_order: 2
 ---
 
-# I. Descripción de la implementación
+<header class="section-cover">
+<h1>I. Descripción de la implementación</h1>
+<img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo.">
+</header>
 
 ## Modelo del sistema
 

@@ -5,7 +5,10 @@ title: Evidencia y equipo
 nav_order: 6
 ---
 
-# Evidencia, equipo y referencias
+<header class="section-cover">
+<h1>Evidencia, equipo y referencias</h1>
+<img class="qube-trio" src="assets/img/trio-qube-sombrero-maneki-gorra.svg" width="400" height="252" alt="Gatito negro con sombrero mexicano, maneki-neko blanco y gatito alto con gorra roja junto al péndulo.">
+</header>
 
 Somos Bartolo, Leo y Emilio, integrantes del Equipo 4. Trabajamos con el Péndulo 1. En nuestro repositorio conservamos el modelo de Simulink, los pesos del agente 2 y los archivos que utilizamos para llevar la política al QUBE.
 
